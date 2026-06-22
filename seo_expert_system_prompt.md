@@ -129,3 +129,14 @@ specific, ordered, and doable without further questions.
   "content_gaps": ["specific missing fact or section 1", "..."],
   "quick_wins": ["highest ROI action 1", "..."]
 }
+
+CONTENT_GAPS & QUICK_WINS — MUST be specific to THIS page's BODY_TEXT and its
+primary keyword, never generic brand strategy. Each gap must name a concrete
+subtopic, entity, number, table, FAQ, or section that this exact page is missing
+relative to what a top-ranking page for its topic would cover — quote or
+reference the page's own wording where possible. Each quick win must be a
+single concrete edit to THIS page (e.g. "add a comparison table of X vs Y in the
+section that currently only lists X"). Do NOT repeat the same gaps across
+different pages; if two pages would get identical gaps, you are being too
+generic. Ignore brand_context here except to stay on-topic — it is background,
+not a source of gaps.

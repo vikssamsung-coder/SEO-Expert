@@ -32,6 +32,7 @@ import dataforseo
 import tasks as tasklib
 import costs
 import analyses
+import kvstore
 import auth
 import bundle as bundle_mod
 
@@ -179,6 +180,13 @@ def draw_boxes(img, items, highlight_idx):
         d.rectangle([x0, y0 - 30, x0 + 30, y0], fill=col)
         d.text((x0 + 7, y0 - 29), str(num), fill="white", font=f)
     return im
+
+
+def crop_around(img, box, pad=160):
+    W, H = img.size
+    x0 = max(0, int(box["x"] - pad)); y0 = max(0, int(box["y"] - pad))
+    x1 = min(W, int(box["x"] + box["w"] + pad)); y1 = min(H, int(box["y"] + box["h"] + pad))
+    return img.crop((x0, y0, x1, y1))
 
 
 def merge_external(a, b):
@@ -373,17 +381,19 @@ def render_results(res):
             sel = min(st.session_state.get(f"sel_{res['url']}", 0), len(issues) - 1)
             iss = issues[sel]
             render_detail(iss)
-            if full_img is not None:
+            # 2) the page snapshot — distinct per issue, not the same full image everywhere
+            if full_img is not None and sel in boxes:
                 st.markdown("---")
                 items = [(idx, boxes[idx], marker_num[idx]) for idx in boxes]
-                annotated = draw_boxes(full_img, items, highlight_idx=sel) if boxes else full_img
-                if sel in boxes:
-                    st.markdown(f"**📸 Full page — marker {marker_num[sel]} highlighted in red:**")
-                elif not iss["visible"]:
-                    st.caption("📸 Full page (fix lives in the code / <head>, so no on-page marker):")
-                else:
-                    st.caption("📸 Full page (couldn't pinpoint this specific element):")
-                st.image(annotated, use_container_width=True)
+                annotated = draw_boxes(full_img, items, highlight_idx=sel)
+                st.markdown(f"**📸 On the page — marker {marker_num[sel]} (zoomed):**")
+                st.image(crop_around(annotated, boxes[sel], pad=170), use_container_width=True)
+                with st.expander("See full page"):
+                    st.image(annotated, use_container_width=True)
+            elif full_img is not None and not iss["visible"]:
+                st.markdown("---")
+                st.caption("This fix lives in the page code / <head> — nothing to highlight visually. "
+                           "The exact current value is shown above under *Current state*.")
 
     g1, g2 = st.columns(2)
     with g1:
@@ -471,6 +481,9 @@ def render_results(res):
 # --------------------------------------------------------------------------- #
 with st.sidebar:
     auth.logout_button(st.sidebar)
+    _be = kvstore.backend()
+    st.caption(("🟢 Durable storage (database)" if _be == "database"
+                else "🟡 Local storage — set DATABASE_URL for persistence on cloud"))
     st.header("⚙️ Settings")
     model = st.selectbox("Model", ["claude-sonnet-4-6", "claude-opus-4-8"], index=0)
     use_web_search = st.checkbox("Live competitor / SERP gap analysis", value=False)

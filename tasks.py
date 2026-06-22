@@ -12,6 +12,7 @@ import os
 import json
 import hashlib
 import pandas as pd
+import kvstore
 
 _DIR = os.path.dirname(os.path.abspath(__file__))
 STORE = os.path.join(_DIR, "task_store.json")
@@ -118,20 +119,11 @@ def build_tasks(url, issues, ai=None):
 # persistence
 # --------------------------------------------------------------------------- #
 def load_store():
-    try:
-        with open(STORE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
+    return kvstore.load("task_store", {})
 
 
 def save_store(store):
-    try:
-        with open(STORE, "w", encoding="utf-8") as f:
-            json.dump(store, f, ensure_ascii=False, indent=2)
-        return True
-    except Exception:
-        return False
+    return kvstore.save("task_store", store)
 
 
 def merge_page(url, fresh):

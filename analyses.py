@@ -12,6 +12,7 @@ import json
 import base64
 from datetime import datetime, timezone
 import pandas as pd
+import kvstore
 
 _DIR = os.path.dirname(os.path.abspath(__file__))
 STORE = os.path.join(_DIR, "analysis_store.json")
@@ -19,20 +20,11 @@ _MAX_PNG = 2_000_000   # don't store screenshots larger than ~2 MB
 
 
 def _load():
-    try:
-        with open(STORE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
+    return kvstore.load("analysis_store", {})
 
 
 def _save(store):
-    try:
-        with open(STORE, "w", encoding="utf-8") as f:
-            json.dump(store, f, ensure_ascii=False, indent=2)
-        return True
-    except Exception:
-        return False
+    return kvstore.save("analysis_store", store)
 
 
 def save_analysis(res: dict) -> dict:

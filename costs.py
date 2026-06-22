@@ -12,6 +12,7 @@ import os
 import json
 from datetime import datetime, timezone
 import pandas as pd
+import kvstore
 
 _DIR = os.path.dirname(os.path.abspath(__file__))
 STORE = os.path.join(_DIR, "cost_store.json")
@@ -37,20 +38,11 @@ def claude_cost(usage: dict) -> float:
 # persistence
 # --------------------------------------------------------------------------- #
 def _load():
-    try:
-        with open(STORE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return []
+    return kvstore.load("cost_store", [])
 
 
 def _save(rows):
-    try:
-        with open(STORE, "w", encoding="utf-8") as f:
-            json.dump(rows, f, ensure_ascii=False, indent=2)
-        return True
-    except Exception:
-        return False
+    return kvstore.save("cost_store", rows)
 
 
 def record_run(url: str, dataforseo: float, claude: float, usage: dict, model: str = "") -> dict:
