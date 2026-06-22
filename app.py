@@ -32,9 +32,12 @@ import dataforseo
 import tasks as tasklib
 import costs
 import analyses
+import auth
 import bundle as bundle_mod
 
 st.set_page_config(page_title="Bigul Growth Studio", page_icon="🚀", layout="wide")
+
+user = auth.require_login()   # blocks here until a valid user signs in
 
 # secrets -> env
 try:
@@ -467,6 +470,7 @@ def render_results(res):
 # SIDEBAR — global settings
 # --------------------------------------------------------------------------- #
 with st.sidebar:
+    auth.logout_button(st.sidebar)
     st.header("⚙️ Settings")
     model = st.selectbox("Model", ["claude-sonnet-4-6", "claude-opus-4-8"], index=0)
     use_web_search = st.checkbox("Live competitor / SERP gap analysis", value=False)
